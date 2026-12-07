@@ -1,0 +1,40 @@
+{
+    "sensors": [
+        {
+            "sensor_id": "temp-001",
+            "sensor_type": "temperature",
+            "unit": "°C",
+            "interval_ms": 50,
+            "min_value": 15,
+            "max_value": 35,
+            "location": {
+                "lat": 49.8397,
+                "lon": 24.0297
+            }
+        },
+        {
+            "sensor_id": "hum-001",
+            "sensor_type": "humidity",
+            "unit": "%",
+            "interval_ms": 75,
+            "min_value": 30,
+            "max_value": 90,
+            "location": {
+                "lat": 49.8401,
+                "lon": 24.0302
+            }
+        },
+        {
+            "sensor_id": "light-001",
+            "sensor_type": "light",
+            "unit": "lx",
+            "interval_ms": 100,
+            "min_value": 0,
+            "max_value": 10000,
+            "location": {
+                "lat": 49.8405,
+                "lon": 24.0308
+            }
+        }
+    ]
+}
