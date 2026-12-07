@@ -1,0 +1,42 @@
+name: Lab 3 CI
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - 'lab3/**'
+            - '.github/workflows/lab3.yml'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    validate:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+
+            - name: Set up Python
+              uses: actions/setup-python@v6
+              with:
+                  python-version: '3.12'
+
+            - name: Check Python syntax
+              run: python -m compileall -q lab3/emulator lab3/functions
+
+            - name: Build emulator
+              run: docker build -t lab3-emulator ./lab3/emulator
+
+            - name: Set up Terraform
+              uses: hashicorp/setup-terraform@v4
+
+            - name: Initialize Terraform
+              working-directory: lab3/terraform
+              run: terraform init -backend=false -input=false
+
+            - name: Validate Terraform
+              working-directory: lab3/terraform
+              run: terraform validate
