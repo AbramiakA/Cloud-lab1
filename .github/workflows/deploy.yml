@@ -3,6 +3,10 @@ name: deploy
 on:
     push:
         branches: [main]
+        paths-ignore:
+            - 'lab3/**'
+            - '.github/workflows/lab3.yml'
+            - '.github/workflows/deploy.yml'
     workflow_dispatch:
 
 permissions:
@@ -14,9 +18,9 @@ jobs:
         runs-on: ubuntu-latest
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v6
 
-            - uses: aws-actions/configure-aws-credentials@v4
+            - uses: aws-actions/configure-aws-credentials@v6
               with:
                   role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
                   aws-region: eu-north-1
@@ -43,14 +47,14 @@ jobs:
               id: task-def
               uses: aws-actions/amazon-ecs-render-task-definition@v1
               with:
-                task-definition: task-definition.json
-                container-name: app
-                image: ${{ steps.ecr.outputs.registry }}/lab1-app:${{ github.sha }}
+                  task-definition: task-definition.json
+                  container-name: app
+                  image: ${{ steps.ecr.outputs.registry }}/lab1-app:${{ github.sha }}
 
             - name: Deploy to ECS
               uses: aws-actions/amazon-ecs-deploy-task-definition@v2
               with:
-                task-definition: ${{ steps.task-def.outputs.task-definition }}
-                service: lab1-service
-                cluster: lab1-cluster
-                wait-for-service-stability: true
+                  task-definition: ${{ steps.task-def.outputs.task-definition }}
+                  service: lab1-service
+                  cluster: lab1-cluster
+                  wait-for-service-stability: true
