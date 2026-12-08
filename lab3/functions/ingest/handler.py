@@ -43,7 +43,7 @@ REQUIRED = {
 MAX_IMAGE = 1024 * 1024
 
 
-def response(status, body):
+def response(status, body):   #формув http відпов
     return {
         "statusCode": status,
         "headers": {
@@ -259,7 +259,7 @@ def lambda_handler(event, context):
 
         validate(data)
 
-        result = sqs.send_message(
+        result = sqs.send_message(  #надсил повідомлення в чергу
             QueueUrl=os.environ["QUEUE_URL"],
             MessageBody=json.dumps(
                 data,

@@ -29,7 +29,7 @@ s3 = boto3.client(
 )
 
 
-def store(data, measured_at):
+def store(data, measured_at):   #запис даних
     try:
         client.put_item(
             TableName=os.environ["RAW_TABLE"],
@@ -51,7 +51,7 @@ def store(data, measured_at):
                     )
                 }
             },
-            ConditionExpression="attribute_not_exists(sensor_id)"
+            ConditionExpression="attribute_not_exists(sensor_id)" #запис якщо ел з цим ключем нема(ідемпотентність)
         )
 
     except ClientError as exc:
@@ -65,7 +65,7 @@ def store(data, measured_at):
 def history(sensor_id, start, end, limit):
     rows = []
 
-    args = {
+    args = {   #шукаємо записи конкретного датчика за певний проміжок часу
         "TableName": os.environ["RAW_TABLE"],
         "KeyConditionExpression": (
             "sensor_id = :id "

@@ -19,11 +19,11 @@ logging.basicConfig(
 logger = logging.getLogger("camera")
 
 
-def png():
+def png():    #генер зобр
     w, h = 160, 120
     shift = random.randrange(256)
 
-    pixels = b"".join(
+    pixels = b"".join(  #генер пікселі
         b"\0" + b"".join(
             bytes(((x + shift) % 256, y * 2, (x + y) % 256))
             for x in range(w)
@@ -57,7 +57,7 @@ async def capture(session, endpoint, api_key):
     headers = {"x-api-key": api_key}
     upload_endpoint = endpoint.rsplit("/", 1)[0] + "/camera/upload"
 
-    # Отримання підписаного URL
+    #отримання підписаного URL
     async with session.post(
         upload_endpoint,
         headers=headers,
@@ -73,8 +73,7 @@ async def capture(session, endpoint, api_key):
 
         info = await response.json()
 
-    # Завантаження зображення в S3
-    async with session.put(
+    async with session.put(       #завантаж зображення в S3
         URL(info["upload_url"], encoded=True),
         data=image,
         headers=info["headers"],
@@ -93,8 +92,7 @@ async def capture(session, endpoint, api_key):
 
         await response.read()
 
-    # Надсилання метаданих зображення
-    payload = {
+    payload = {       #надсил метаданих зобр
         "sensor_id": "camera-001",
         "sensor_type": "camera",
         "value": len(image),

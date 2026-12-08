@@ -49,7 +49,7 @@ def lambda_handler(event, context):
         with conn.cursor() as cursor:
             cursor.execute('''
                 SELECT sensor_id, sensor_type, measurement_value, unit,
-                       latitude, longitude, measured_at, is_anomaly, object_key
+                latitude, longitude, measured_at, is_anomaly, object_key
                 FROM measurements
                 WHERE sensor_id = %s AND measured_at BETWEEN %s AND %s
                 ORDER BY measured_at DESC

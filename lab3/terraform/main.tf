@@ -1,28 +1,22 @@
-# API key
-
-resource "random_password" "api_key" {
+resource "random_password" "api_key" {   #генерим ключ
   length  = 40
   special = false
 }
 
 
-# SQS queue
-
-resource "aws_sqs_queue" "measurements" {
+resource "aws_sqs_queue" "measurements" {   #створ чергу
   name                       = "${var.project_name}-measurements"
   visibility_timeout_seconds = 180
   message_retention_seconds  = 86400
   receive_wait_time_seconds  = 20
   sqs_managed_sse_enabled    = true
 
-  redrive_policy = jsonencode({
+  redrive_policy = jsonencode({    #додаткове
     deadLetterTargetArn = aws_sqs_queue.dlq.arn
     maxReceiveCount     = 3
   })
 }
 
-
-# Lambda deployment package
 
 data "archive_file" "ingest" {
   type        = "zip"
@@ -31,15 +25,11 @@ data "archive_file" "ingest" {
 }
 
 
-# CloudWatch logs
-
 resource "aws_cloudwatch_log_group" "ingest" {
   name              = "/aws/lambda/${var.project_name}-ingest"
   retention_in_days = 7
 }
 
-
-# Lambda execution role
 
 resource "aws_iam_role" "ingest" {
   name = "${var.project_name}-ingest-role"
@@ -61,8 +51,6 @@ resource "aws_iam_role" "ingest" {
   })
 }
 
-
-# Lambda permissions
 
 resource "aws_iam_role_policy" "ingest" {
   name = "${var.project_name}-ingest-policy"
@@ -96,8 +84,6 @@ resource "aws_iam_role_policy" "ingest" {
 }
 
 
-# Ingest Lambda function
-
 resource "aws_lambda_function" "ingest" {
   function_name = "${var.project_name}-ingest"
 
@@ -126,17 +112,13 @@ resource "aws_lambda_function" "ingest" {
 }
 
 
-# HTTP API Gateway
-
 resource "aws_apigatewayv2_api" "main" {
   name          = "${var.project_name}-api"
   protocol_type = "HTTP"
 }
 
 
-# API Gateway integration
-
-resource "aws_apigatewayv2_integration" "ingest" {
+resource "aws_apigatewayv2_integration" "ingest" {   #куди апі повинен передавати запити
   api_id = aws_apigatewayv2_api.main.id
 
   integration_type       = "AWS_PROXY"
@@ -146,8 +128,6 @@ resource "aws_apigatewayv2_integration" "ingest" {
 }
 
 
-# POST /measurements route
-
 resource "aws_apigatewayv2_route" "ingest" {
   api_id    = aws_apigatewayv2_api.main.id
   route_key = "POST /measurements"
@@ -155,8 +135,6 @@ resource "aws_apigatewayv2_route" "ingest" {
   target = "integrations/${aws_apigatewayv2_integration.ingest.id}"
 }
 
-
-# API Gateway stage
 
 resource "aws_apigatewayv2_stage" "default" {
   api_id      = aws_apigatewayv2_api.main.id
@@ -169,8 +147,6 @@ resource "aws_apigatewayv2_stage" "default" {
   }
 }
 
-
-# Allow API Gateway to invoke Lambda
 
 resource "aws_lambda_permission" "api_gateway" {
   statement_id  = "AllowAPIGatewayInvoke"

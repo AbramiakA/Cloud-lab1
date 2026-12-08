@@ -22,7 +22,7 @@ MAX_PENDING_PER_SENSOR = 20
 stats = {}
 
 
-def load_config():
+def load_config():   #зчит конфігурацію
     with open(CONFIG_PATH, encoding="utf-8-sig") as file:
         config = json.load(file)
 
@@ -37,7 +37,7 @@ def load_config():
     return config
 
 
-def generate_measurement(sensor):
+def generate_measurement(sensor):    #генеруєєм вимірювання
     return {
         "sensor_id": sensor["sensor_id"],
         "sensor_type": sensor["sensor_type"],
@@ -138,7 +138,7 @@ async def run_sensor(session, sensor, end_time):
             loop.time() + interval
         )
 
-    await asyncio.gather(*pending)
+    await asyncio.gather(*pending)   #чекаєм заверш всіх запитів
 
 
 def print_statistics():
@@ -208,7 +208,7 @@ async def main():
         try:
             await asyncio.gather(
                 *[
-                    run_sensor(session, sensor, end_time)
+                    run_sensor(session, sensor, end_time)   #запускаєм всі 3 датчики
                     for sensor in config["sensors"]
                 ]
             )

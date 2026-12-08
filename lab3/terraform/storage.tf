@@ -1,4 +1,3 @@
-# Isolated network for the database and its Lambda clients.
 data "aws_availability_zones" "storage" {
   state = "available"
 }
@@ -55,7 +54,7 @@ resource "random_password" "storage_db" {
   special = false
 }
 
-resource "aws_db_instance" "storage" {
+resource "aws_db_instance" "storage" {   #створ базу
   identifier                   = "${var.project_name}-mysql"
   engine                       = "mysql"
   engine_version               = "8.4"
@@ -80,7 +79,6 @@ resource "aws_db_instance" "storage" {
   monitoring_interval          = 0
 }
 
-# One deployment package, two different Lambda handlers.
 data "archive_file" "storage" {
   type        = "zip"
   source_dir  = "${path.module}/build/storage"

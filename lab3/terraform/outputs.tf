@@ -11,7 +11,7 @@ output "ingest_url" {
 output "api_key" {
   description = "Secret API key"
   value       = random_password.api_key.result
-  sensitive   = true
+  sensitive   = true  #приховати
 }
 
 output "queue_url" {

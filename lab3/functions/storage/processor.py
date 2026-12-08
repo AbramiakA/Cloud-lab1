@@ -10,7 +10,6 @@ from raw_store import store
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
-# unit, normal lower bound, normal upper bound
 RULES = {
     'temperature': ('°C', -40, 60),
     'humidity': ('%', 0, 100),
@@ -21,10 +20,10 @@ RULES = {
 INSERT_SQL = '''
     INSERT INTO measurements
         (sensor_id, measured_at, sensor_type, measurement_value, unit,
-         latitude, longitude, is_anomaly, message_id, object_key)
+        latitude, longitude, is_anomaly, message_id, object_key)
     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
     ON DUPLICATE KEY UPDATE sensor_id = sensor_id
-'''
+'''   #останній рядок ідемпотентність
 
 
 def number(value):
@@ -36,21 +35,26 @@ def number(value):
 def process(data, message_id):
     sensor_id = data['sensor_id']
     sensor_type = data['sensor_type']
+
     if not isinstance(sensor_id, str) or not sensor_id.strip() or len(sensor_id) > 128:
         raise ValueError('Invalid sensor_id')
     if sensor_type not in RULES:
         raise ValueError('Unsupported sensor type')
+    
     unit, lower, upper = RULES[sensor_type]
     if data['unit'] != unit:
         raise ValueError('Incorrect unit for sensor type')
+    
     value = number(data['value'])
     lat = number(data['location']['lat'])
     lon = number(data['location']['lon'])
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
         raise ValueError('Invalid coordinates')
+    
     timestamp = data['measured_at']
     if not isinstance(timestamp, str) or datetime.fromisoformat(timestamp.replace('Z', '+00:00')).utcoffset() != timedelta(0):
         raise ValueError('Measurement time must be in UTC')
+    
     measured_at = parse_time(timestamp)
     object_key = None
     if sensor_type == 'camera':
@@ -60,13 +64,13 @@ def process(data, message_id):
             raise ValueError('Invalid camera object_key')
         if type(value) is not int or not 1 <= value <= 1048576:
             raise ValueError('Invalid camera image size')
+    
     anomaly = not lower <= value <= upper
     return (sensor_id, measured_at, sensor_type, value, unit,
             lat, lon, anomaly, message_id, object_key)
 
 
 def lambda_handler(event, context):
-    # Diagnostic invocation through AWS IAM only, not an HTTP route.
     if event.get('action') == 'stats' and 'Records' not in event:
         conn = connect()
         try:
@@ -114,7 +118,6 @@ def lambda_handler(event, context):
                 try:
                     conn.rollback()
                 except Exception:
-                    # A lost connection invalidates the remaining records too.
                     logger.exception('Rollback failed; retrying entire batch')
                     return {'batchItemFailures': [
                         {'itemIdentifier': item['messageId']} for item in records]}
